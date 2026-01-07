@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student AI Usage Patterns</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 10px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 5px;
+            margin-top: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            margin: 10px 0;
+        }
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+        .axis-label {
+            font-size: 14px;
+            font-weight: 600;
+            fill: #333;
+        }
+        .grid-line {
+            stroke: #e0e0e0;
+            stroke-width: 1;
+            stroke-dasharray: 4;
+        }
+        .student-bubble {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .student-bubble:hover {
+            filter: brightness(1.1);
+        }
+        .student-name {
+            font-size: 14px;
+            font-weight: 600;
+            fill: white;
+            pointer-events: none;
+            text-anchor: middle;
+        }
+        .tooltip {
+            position: absolute;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            max-width: 350px;
+            font-size: 13px;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+        .tooltip.visible {
+            opacity: 1;
+        }
+        .tooltip-name {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .tooltip-detail {
+            margin: 4px 0;
+            color: #555;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        .quadrant-label {
+            font-size: 12px;
+            fill: #555;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Student AI Usage Patterns</h1>
+        <p class="subtitle">Click on each student to explore their relationship with AI</p>
+        
+        <div class="chart-container">
+            <svg viewBox="0 0 800 480" id="chart"></svg>
+            <div class="tooltip" id="tooltip"></div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e74c3c;"></div>
+                <span>Heavy, Unapologetic Use</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f39c12;"></div>
+                <span>Pragmatic/Rationalized Use</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3498db;"></div>
+                <span>Cautious/Selective Use</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #2ecc71;"></div>
+                <span>Resistant/Minimal Use</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const students = [
+            {
+                name: "Alex",
+                x: 95, // Very high usage
+                y: 10, // Very low conflict
+                color: "#e74c3c",
+                details: [
+                    "Uses AI for 'any type of writing in life'",
+                    "Used ChatGPT for NYU application",
+                    "Also uses it for dating advice and motivation",
+                    "Papers: 30 min instead of 8-9 hours",
+                    "Quote: Acknowledges it's cheating but unbothered",
+                    "Retention: 'Retained nothing'"
+                ]
+            },
+            {
+                name: "Eugene",
+                x: 50, // Moderate usage
+                y: 35, // Some conflict
+                color: "#f39c12",
+                details: [
+                    "More cautious than Alex",
+                    "Uses AI for computations, not writing",
+                    "Quote: 'I'm a lot more paranoid'",
+                    "Views it like Google",
+                    "Calls it 'cheating, but not like, cheating'",
+                    "Sees it as a 'victimless crime'"
+                ]
+            },
+            {
+                name: "Eddie",
+                x: 55, // Moderate usage
+                y: 70, // High conflict
+                color: "#f39c12",
+                details: [
+                    "Sociology major, older student",
+                    "Quote: 'I limit myself, for sure'",
+                    "Uses AI 'as a brainstorm' not for writing",
+                    "Sometimes uses for quizzes when rushed",
+                    "Values learning but rationalizes shortcuts",
+                    "Focuses on major courses vs. busywork"
+                ]
+            },
+            {
+                name: "May",
+                x: 80, // High usage
+                y: 55, // Moderate-high conflict
+                color: "#f39c12",
+                details: [
+                    "Georgetown sophomore",
+                    "Journey: resistant → expanded use gradually",
+                    "Now uses in 'pretty much all' classes",
+                    "Uses: proofreading → cover letters → all assignments",
+                    "Quote: Made her 'a less patient writer'",
+                    "Rationale: Breeze through busywork for courses she cares about"
+                ]
+            },
+            {
+                name: "Joseph",
+                x: 65, // Moderate-high usage
+                y: 45, // Moderate conflict
+                color: "#3498db",
+                details: [
+                    "Division I athlete at Big Ten school",
+                    "Sees no issue with ChatGPT for most classes",
+                    "One exception: African literature course",
+                    "Wanted 'authentic' experience with his heritage",
+                    "Selective about when learning matters",
+                    "Time constraints from athletics"
+                ]
+            },
+            {
+                name: "August",
+                x: 70, // High usage in context
+                y: 25, // Low conflict
+                color: "#f39c12",
+                details: [
+                    "Columbia sophomore, computer science",
+                    "Submitted AI-generated lecture with minimal editing",
+                    "Class guaranteed everyone an A",
+                    "Asked to read it aloud as exemplary work",
+                    "Quote: 'It wasn't me who wrote it'",
+                    "Dissociated from the work entirely"
+                ]
+            },
+            {
+                name: "Kevin",
+                x: 20, // Low usage
+                y: 80, // Very high conflict
+                color: "#2ecc71",
+                details: [
+                    "Syracuse third-year, mostly a holdout",
+                    "Appreciated professor's handwritten exercise",
+                    "Occasional use: translations in advanced Arabic",
+                    "Quote: Heavy users 'forget they have the ability to think'",
+                    "Conflicted: proud but resentful of peers with more time",
+                    "Questions fairness of different starting points"
+                ]
+            }
+        ];
+
+        const svg = document.getElementById('chart');
+        const tooltip = document.getElementById('tooltip');
+        
+        const margin = {top: 30, right: 40, bottom: 50, left: 70};
+        const width = 800 - margin.left - margin.right;
+        const height = 480 - margin.top - margin.bottom;
+
+        // Create main group
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${margin.left},${margin.top})`);
+        svg.appendChild(g);
+
+        // Draw grid lines
+        for (let i = 0; i <= 10; i++) {
+            const x = (i / 10) * width;
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x);
+            line.setAttribute('y1', 0);
+            line.setAttribute('x2', x);
+            line.setAttribute('y2', height);
+            line.setAttribute('class', 'grid-line');
+            g.appendChild(line);
+
+            const y = (i / 10) * height;
+            const hline = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            hline.setAttribute('x1', 0);
+            hline.setAttribute('y1', y);
+            hline.setAttribute('x2', width);
+            hline.setAttribute('y2', y);
+            hline.setAttribute('class', 'grid-line');
+            g.appendChild(hline);
+        }
+
+        // Draw axes
+        const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        xAxis.setAttribute('x1', 0);
+        xAxis.setAttribute('y1', height);
+        xAxis.setAttribute('x2', width);
+        xAxis.setAttribute('y2', height);
+        xAxis.setAttribute('stroke', '#333');
+        xAxis.setAttribute('stroke-width', 2);
+        g.appendChild(xAxis);
+
+        const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        yAxis.setAttribute('x1', 0);
+        yAxis.setAttribute('y1', 0);
+        yAxis.setAttribute('x2', 0);
+        yAxis.setAttribute('y2', height);
+        yAxis.setAttribute('stroke', '#333');
+        yAxis.setAttribute('stroke-width', 2);
+        g.appendChild(yAxis);
+
+        // X-axis label
+        const xLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        xLabel.setAttribute('x', width / 2);
+        xLabel.setAttribute('y', height + 40);
+        xLabel.setAttribute('class', 'axis-label');
+        xLabel.setAttribute('text-anchor', 'middle');
+        xLabel.textContent = 'Frequency & Breadth of AI Use →';
+        g.appendChild(xLabel);
+
+        // Y-axis label
+        const yLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        yLabel.setAttribute('class', 'axis-label');
+        yLabel.setAttribute('text-anchor', 'middle');
+        yLabel.setAttribute('transform', `rotate(-90) translate(${-height/2}, -50)`);
+        yLabel.textContent = 'Concern About AI Use →';
+        g.appendChild(yLabel);
+
+        // Add quadrant labels
+        const quadrantLabels = [
+            {text: "Minimal Use, High Concern", x: width * 0.15, y: height * 0.08},
+            {text: "Heavy Use, High Concern", x: width * 0.75, y: height * 0.08},
+            {text: "Minimal Use, Low Concern", x: width * 0.15, y: height * 0.97},
+            {text: "Heavy Use, Low Concern", x: width * 0.75, y: height * 0.97}
+        ];
+
+        quadrantLabels.forEach(label => {
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', label.x);
+            text.setAttribute('y', label.y);
+            text.setAttribute('class', 'quadrant-label');
+            text.setAttribute('text-anchor', 'middle');
+            text.textContent = label.text;
+            g.appendChild(text);
+        });
+
+        // Plot students
+        students.forEach(student => {
+            const cx = (student.x / 100) * width;
+            const cy = height - (student.y / 100) * height;
+
+            // Create group for student
+            const studentG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            
+            // Circle
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', cx);
+            circle.setAttribute('cy', cy);
+            circle.setAttribute('r', 32);
+            circle.setAttribute('fill', student.color);
+            circle.setAttribute('class', 'student-bubble');
+            
+            // Name
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', cx);
+            text.setAttribute('y', cy + 5);
+            text.setAttribute('class', 'student-name');
+            text.textContent = student.name;
+
+            studentG.appendChild(circle);
+            studentG.appendChild(text);
+            g.appendChild(studentG);
+
+            // Add hover events
+            studentG.addEventListener('mouseenter', (e) => {
+                tooltip.innerHTML = `
+                    <div class="tooltip-name">${student.name}</div>
+                    ${student.details.map(d => `<div class="tooltip-detail">• ${d}</div>`).join('')}
+                `;
+                tooltip.classList.add('visible');
+            });
+
+            studentG.addEventListener('mousemove', (e) => {
+                tooltip.style.left = (e.pageX + 15) + 'px';
+                tooltip.style.top = (e.pageY + 15) + 'px';
+            });
+
+            studentG.addEventListener('mouseleave', () => {
+                tooltip.classList.remove('visible');
+            });
+        });
+    </script>
+</body>
+</html>
